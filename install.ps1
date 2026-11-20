@@ -57,9 +57,9 @@ $install.Add_Click({
     $status.ForeColor = 'DimGray'
     $dir = $box.Text
     function S($t) { $status.Text = $t; [System.Windows.Forms.Application]::DoEvents() }
-    function Run($file, $args) {
-        $p = Start-Process -FilePath $file -ArgumentList $args -NoNewWindow -Wait -PassThru
-        if ($p.ExitCode -ne 0) { throw "$file exited $($p.ExitCode)" }
+    function Run($file, $arglist) {
+        & $file @arglist
+        if ($LASTEXITCODE -ne 0) { throw "$file exited $LASTEXITCODE" }
     }
     try {
         S("Downloading ShapeCraft...")

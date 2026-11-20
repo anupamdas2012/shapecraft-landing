@@ -31,18 +31,23 @@ $py = "$dir\.venv\Scripts\python.exe"
 uv pip install --python $py --find-links "$app\wheels" "cad[build123d]==0.11.9" "cad-server==0.11.9"
 uv pip install --python $py -r "$app\studio\requirements.txt"
 
-# Desktop + Start Menu shortcut -> the launcher (double-click to run from now on).
-$ws = New-Object -ComObject WScript.Shell
-$targets = @(
-    "$env:USERPROFILE\Desktop\ShapeCraft.lnk",
-    "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\ShapeCraft.lnk"
-)
-foreach ($loc in $targets) {
-    $lnk = $ws.CreateShortcut($loc)
-    $lnk.TargetPath = $py
-    $lnk.Arguments = "`"$app\packaging\launcher.py`""
-    $lnk.WorkingDirectory = $app
-    $lnk.Save()
+# Desktop + Start Menu shortcuts -> the launcher. Best-effort, and safe when the
+# Desktop is redirected to OneDrive (GetFolderPath resolves the real location).
+try {
+    $ws = New-Object -ComObject WScript.Shell
+    $locs = @(
+        (Join-Path ([Environment]::GetFolderPath('Desktop')) 'ShapeCraft.lnk'),
+        (Join-Path ([Environment]::GetFolderPath('Programs')) 'ShapeCraft.lnk')
+    )
+    foreach ($loc in $locs) {
+        $lnk = $ws.CreateShortcut($loc)
+        $lnk.TargetPath = $py
+        $lnk.Arguments = "`"$app\packaging\launcher.py`""
+        $lnk.WorkingDirectory = $app
+        $lnk.Save()
+    }
+} catch {
+    Write-Host "(Skipped the desktop shortcut; you can still launch from the installer.)"
 }
 
 Write-Host "Starting ShapeCraft..."

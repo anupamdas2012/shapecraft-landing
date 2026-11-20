@@ -1,54 +1,113 @@
-# ShapeCraft - Windows one-line install:
-#
+# ShapeCraft - Windows installer (a small window: pick a location, click Install).
 #   irm https://shapecraft.ai/install.ps1 | iex
 #
-# Downloads ShapeCraft, installs the engine (Python 3.13 + OpenCASCADE) into a
-# private folder, adds a desktop icon, and opens the app. Nothing preinstalled,
-# no admin. First run takes a few minutes; later launches are instant.
+# No admin, nothing preinstalled. Creates a ShapeCraft control-panel shortcut and
+# launches it. First install downloads Python + OpenCASCADE (a few minutes).
 
 $ErrorActionPreference = "Stop"
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+
 $base = if ($env:SHAPECRAFT_BASE_URL) { $env:SHAPECRAFT_BASE_URL } else { "https://shapecraft.ai" }
-$dir = "$env:LOCALAPPDATA\ShapeCraft"
-$app = "$dir\app"
-New-Item -ItemType Directory -Force -Path $dir | Out-Null
+$default = Join-Path $env:LOCALAPPDATA "ShapeCraft"
 
-Write-Host "Downloading ShapeCraft..."
-$zip = "$dir\shapecraft.zip"
-Invoke-WebRequest -Uri "$base/shapecraft.zip" -OutFile $zip
-if (Test-Path $app) { Remove-Item -Recurse -Force $app }
-Expand-Archive -Force $zip $app
-Remove-Item $zip
+$form = New-Object System.Windows.Forms.Form
+$form.Text = "Install ShapeCraft"
+$form.Size = New-Object System.Drawing.Size(470, 250)
+$form.StartPosition = "CenterScreen"
+$form.FormBorderStyle = "FixedDialog"
+$form.MaximizeBox = $false; $form.MinimizeBox = $false
 
-if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
-    Write-Host "Installing uv..."
-    powershell -ExecutionPolicy Bypass -c "irm https://astral.sh/uv/install.ps1 | iex"
-    $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
-}
+$title = New-Object System.Windows.Forms.Label
+$title.Text = "ShapeCraft"
+$title.Font = New-Object System.Drawing.Font("Segoe UI", 15, [System.Drawing.FontStyle]::Bold)
+$title.Location = New-Object System.Drawing.Point(24, 18); $title.AutoSize = $true
+$form.Controls.Add($title)
 
-Write-Host "Installing the engine + OpenCASCADE (a few minutes the first time)..."
-uv venv --python 3.13 "$dir\.venv"
-$py = "$dir\.venv\Scripts\python.exe"
-uv pip install --python $py --find-links "$app\wheels" "cad[build123d]==0.11.9" "cad-server==0.11.9"
-uv pip install --python $py -r "$app\studio\requirements.txt"
+$lbl = New-Object System.Windows.Forms.Label
+$lbl.Text = "Install location:"
+$lbl.Location = New-Object System.Drawing.Point(24, 62); $lbl.AutoSize = $true
+$form.Controls.Add($lbl)
 
-# Desktop + Start Menu shortcuts -> the launcher. Best-effort, and safe when the
-# Desktop is redirected to OneDrive (GetFolderPath resolves the real location).
-try {
-    $ws = New-Object -ComObject WScript.Shell
-    $locs = @(
-        (Join-Path ([Environment]::GetFolderPath('Desktop')) 'ShapeCraft.lnk'),
-        (Join-Path ([Environment]::GetFolderPath('Programs')) 'ShapeCraft.lnk')
-    )
-    foreach ($loc in $locs) {
-        $lnk = $ws.CreateShortcut($loc)
-        $lnk.TargetPath = $py
-        $lnk.Arguments = "`"$app\packaging\launcher.py`""
-        $lnk.WorkingDirectory = $app
-        $lnk.Save()
+$box = New-Object System.Windows.Forms.TextBox
+$box.Text = $default
+$box.Location = New-Object System.Drawing.Point(24, 84); $box.Size = New-Object System.Drawing.Size(330, 24)
+$form.Controls.Add($box)
+
+$browse = New-Object System.Windows.Forms.Button
+$browse.Text = "Browse..."; $browse.Location = New-Object System.Drawing.Point(360, 83); $browse.Size = New-Object System.Drawing.Size(84, 26)
+$browse.Add_Click({
+    $dlg = New-Object System.Windows.Forms.FolderBrowserDialog
+    if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { $box.Text = (Join-Path $dlg.SelectedPath "ShapeCraft") }
+})
+$form.Controls.Add($browse)
+
+$status = New-Object System.Windows.Forms.Label
+$status.Text = "This creates a per-user install - no admin needed."
+$status.Location = New-Object System.Drawing.Point(24, 122); $status.Size = New-Object System.Drawing.Size(420, 36); $status.ForeColor = 'DimGray'
+$form.Controls.Add($status)
+
+$install = New-Object System.Windows.Forms.Button
+$install.Text = "Install"; $install.Location = New-Object System.Drawing.Point(356, 168); $install.Size = New-Object System.Drawing.Size(88, 32)
+$form.Controls.Add($install)
+$form.AcceptButton = $install
+
+$install.Add_Click({
+    $install.Enabled = $false; $browse.Enabled = $false; $box.Enabled = $false
+    $status.ForeColor = 'DimGray'
+    $dir = $box.Text
+    function S($t) { $status.Text = $t; [System.Windows.Forms.Application]::DoEvents() }
+    function Run($file, $args) {
+        $p = Start-Process -FilePath $file -ArgumentList $args -NoNewWindow -Wait -PassThru
+        if ($p.ExitCode -ne 0) { throw "$file exited $($p.ExitCode)" }
     }
-} catch {
-    Write-Host "(Skipped the desktop shortcut; you can still launch from the installer.)"
-}
+    try {
+        S("Downloading ShapeCraft...")
+        New-Item -ItemType Directory -Force -Path $dir | Out-Null
+        $zip = Join-Path $dir "shapecraft.zip"
+        Invoke-WebRequest -Uri "$base/shapecraft.zip" -OutFile $zip
+        $app = Join-Path $dir "app"
+        if (Test-Path $app) { Remove-Item -Recurse -Force $app }
+        Expand-Archive -Force $zip $app
+        Remove-Item $zip
 
-Write-Host "Starting ShapeCraft..."
-& $py "$app\packaging\launcher.py"
+        if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
+            S("Installing uv...")
+            powershell -ExecutionPolicy Bypass -c "irm https://astral.sh/uv/install.ps1 | iex" | Out-Null
+            $env:Path = "$env:USERPROFILE\.local\bin;$env:Path"
+        }
+
+        S("Installing the engine + OpenCASCADE (a few minutes)...")
+        $venv = Join-Path $dir ".venv"
+        Run "uv" @("venv", "--python", "3.13", $venv)
+        $py = Join-Path $venv "Scripts\python.exe"
+        $pyw = Join-Path $venv "Scripts\pythonw.exe"
+        if (-not (Test-Path $pyw)) { $pyw = $py }
+        Run "uv" @("pip", "install", "--python", $py, "--find-links", (Join-Path $app "wheels"), "cad[build123d]==0.11.9", "cad-server==0.11.9")
+        Run "uv" @("pip", "install", "--python", $py, "-r", (Join-Path $app "studio\requirements.txt"))
+
+        S("Creating shortcuts...")
+        $ctrl = Join-Path $app "packaging\shapecraft.py"
+        $ws = New-Object -ComObject WScript.Shell
+        foreach ($loc in @([Environment]::GetFolderPath('Desktop'), [Environment]::GetFolderPath('Programs'))) {
+            try {
+                $lnk = $ws.CreateShortcut((Join-Path $loc "ShapeCraft.lnk"))
+                $lnk.TargetPath = $pyw
+                $lnk.Arguments = "`"$ctrl`" gui"
+                $lnk.WorkingDirectory = $app
+                $lnk.Save()
+            } catch { }
+        }
+
+        S("Done. Opening ShapeCraft...")
+        Start-Process $pyw -ArgumentList "`"$ctrl`" gui" -WorkingDirectory $app
+        Start-Sleep -Milliseconds 600
+        $form.Close()
+    } catch {
+        $status.ForeColor = 'Firebrick'
+        $status.Text = "Failed: " + $_.Exception.Message
+        $install.Enabled = $true; $browse.Enabled = $true; $box.Enabled = $true
+    }
+})
+
+[void]$form.ShowDialog()

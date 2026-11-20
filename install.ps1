@@ -8,12 +8,12 @@
 
 $ErrorActionPreference = "Stop"
 $base = if ($env:SHAPECRAFT_BASE_URL) { $env:SHAPECRAFT_BASE_URL } else { "https://shapecraft.ai" }
-$home = "$env:LOCALAPPDATA\ShapeCraft"
-$app  = "$home\app"
-New-Item -ItemType Directory -Force -Path $home | Out-Null
+$dir = "$env:LOCALAPPDATA\ShapeCraft"
+$app = "$dir\app"
+New-Item -ItemType Directory -Force -Path $dir | Out-Null
 
 Write-Host "Downloading ShapeCraft..."
-$zip = "$home\shapecraft.zip"
+$zip = "$dir\shapecraft.zip"
 Invoke-WebRequest -Uri "$base/shapecraft.zip" -OutFile $zip
 if (Test-Path $app) { Remove-Item -Recurse -Force $app }
 Expand-Archive -Force $zip $app
@@ -26,8 +26,8 @@ if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
 }
 
 Write-Host "Installing the engine + OpenCASCADE (a few minutes the first time)..."
-uv venv --python 3.13 "$home\.venv"
-$py = "$home\.venv\Scripts\python.exe"
+uv venv --python 3.13 "$dir\.venv"
+$py = "$dir\.venv\Scripts\python.exe"
 uv pip install --python $py --find-links "$app\wheels" "cad[build123d]==0.11.9" "cad-server==0.11.9"
 uv pip install --python $py -r "$app\studio\requirements.txt"
 

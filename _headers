@@ -10,3 +10,13 @@
   Cache-Control: no-cache
 /styles.css
   Cache-Control: no-cache
+/download.html
+  Cache-Control: no-cache
+/install.ps1
+  Cache-Control: no-cache
+  Content-Type: text/plain; charset=utf-8
+/install.sh
+  Cache-Control: no-cache
+  Content-Type: text/plain; charset=utf-8
+/ShapeCraft-Install.bat
+  Content-Disposition: attachment

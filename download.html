@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Download Shapecraft</title>
+  <meta name="description" content="Download Shapecraft for Windows or macOS — one click, then describe your part." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    .dl-wrap { max-width: 920px; margin: 0 auto; padding: 4rem 1.5rem 5rem; }
+    .dl-head { text-align: center; margin-bottom: 2.5rem; }
+    .dl-head h1 { font-size: clamp(2rem, 5vw, 2.8rem); margin: 0 0 .7rem; }
+    .dl-head p { opacity: .8; max-width: 44ch; margin: 0 auto; }
+    .dl-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    @media (max-width: 680px) { .dl-cards { grid-template-columns: 1fr; } }
+    .dl-card { border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 1.75rem; background: rgba(255,255,255,.03); }
+    .dl-card.primary { border-color: var(--accent, #86cf1b); box-shadow: inset 0 0 0 1px var(--accent, #86cf1b); }
+    .dl-card h2 { margin: .15rem 0 .5rem; font-size: 1.35rem; }
+    .dl-os { font-size: .74rem; letter-spacing: .09em; text-transform: uppercase; opacity: .6; }
+    .dl-card .btn { width: 100%; justify-content: center; margin: 1.1rem 0 .4rem; box-sizing: border-box; }
+    .dl-steps { font-size: .92rem; line-height: 1.55; opacity: .85; margin: .85rem 0 0; padding-left: 1.15rem; }
+    .dl-steps li { margin: .2rem 0; }
+    .dl-note { text-align: center; opacity: .7; font-size: .9rem; margin-top: 2.25rem; }
+    .dl-badge { display: inline-block; font-size: .68rem; padding: .12rem .5rem; border-radius: 99px; background: var(--accent, #86cf1b); color: #0b0f07; font-weight: 700; margin-left: .45rem; vertical-align: middle; letter-spacing: .04em; }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <a class="brand" href="/" aria-label="Shapecraft home">
+      <span class="brand-mark">◆</span><span class="brand-name">shapecraft</span>
+    </a>
+    <nav class="nav-links">
+      <a href="/#how">How it works</a>
+      <a href="/#features">Features</a>
+      <a href="/#gallery">Examples</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="/#cta">Get early access</a>
+  </header>
+
+  <main class="dl-wrap">
+    <div class="dl-head">
+      <h1>Download <span class="accent">Shapecraft</span></h1>
+      <p>Pick your platform. One click to install — the first launch sets everything up (a few minutes), then opens in your browser.</p>
+    </div>
+
+    <div class="dl-cards">
+      <div class="dl-card" id="card-win">
+        <div class="dl-os">Windows 10 / 11 <span class="dl-badge" id="badge-win" hidden>Your system</span></div>
+        <h2>Windows</h2>
+        <a class="btn btn-primary" href="/ShapeCraft-Install.bat" download>↓ Download for Windows</a>
+        <ol class="dl-steps">
+          <li>Double-click <strong>ShapeCraft-Install.bat</strong>.</li>
+          <li>If Windows asks, click <strong>More info → Run anyway</strong>.</li>
+          <li>It installs, then opens Shapecraft in your browser.</li>
+        </ol>
+      </div>
+
+      <div class="dl-card" id="card-mac">
+        <div class="dl-os">macOS <span class="dl-badge" id="badge-mac" hidden>Your system</span></div>
+        <h2>macOS</h2>
+        <a class="btn btn-primary" href="/ShapeCraft-Install-Mac.zip" download>↓ Download for macOS</a>
+        <ol class="dl-steps">
+          <li>Unzip it (double-click the download).</li>
+          <li><strong>Right-click</strong> ShapeCraft-Install → <strong>Open</strong> → <strong>Open</strong> (first time only).</li>
+          <li>It installs, then opens Shapecraft in your browser.</li>
+        </ol>
+      </div>
+    </div>
+
+    <p class="dl-note">The first run needs an internet connection and asks for your OpenAI API key. After that, launch it anytime from the Shapecraft icon.</p>
+  </main>
+
+  <script>
+    (function () {
+      var p = ((navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '').toLowerCase();
+      if (/win/.test(p)) { document.getElementById('card-win').classList.add('primary'); document.getElementById('badge-win').hidden = false; }
+      else if (/mac/.test(p)) { document.getElementById('card-mac').classList.add('primary'); document.getElementById('badge-mac').hidden = false; }
+    })();
+  </script>
+</body>
+</html>

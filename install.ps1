@@ -62,6 +62,20 @@ $install.Add_Click({
         if ($LASTEXITCODE -ne 0) { throw "$file exited $LASTEXITCODE" }
     }
     try {
+        $venv = Join-Path $dir ".venv"
+        # Stop any ShapeCraft left running from a previous install, so its files
+        # aren't locked (otherwise overwriting .venv fails with "access denied").
+        $oldpy = Join-Path $venv "Scripts\python.exe"
+        $oldctrl = Join-Path $dir "app\packaging\shapecraft.py"
+        if ((Test-Path $oldpy) -and (Test-Path $oldctrl)) {
+            S("Stopping the running ShapeCraft...")
+            try { & $oldpy $oldctrl stop 2>$null | Out-Null } catch { }
+        }
+        Get-Process -Name python, pythonw -ErrorAction SilentlyContinue |
+            Where-Object { $_.Path -and $_.Path.ToLower().StartsWith($venv.ToLower()) } |
+            ForEach-Object { try { $_.Kill() } catch { } }
+        Start-Sleep -Milliseconds 800
+
         S("Downloading ShapeCraft...")
         New-Item -ItemType Directory -Force -Path $dir | Out-Null
         $zip = Join-Path $dir "shapecraft.zip"
@@ -78,8 +92,9 @@ $install.Add_Click({
         }
 
         S("Installing the engine + OpenCASCADE (a few minutes)...")
-        $venv = Join-Path $dir ".venv"
-        Run "uv" @("venv", "--python", "3.13", $venv)
+        if (-not (Test-Path (Join-Path $venv "Scripts\python.exe"))) {
+            Run "uv" @("venv", "--python", "3.13", $venv)
+        }
         $py = Join-Path $venv "Scripts\python.exe"
         $pyw = Join-Path $venv "Scripts\pythonw.exe"
         if (-not (Test-Path $pyw)) { $pyw = $py }

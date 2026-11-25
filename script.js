@@ -72,7 +72,7 @@
       await sleep(650); if (!alive()) return;
       for (const turn of ch.turns) {
         demo.classList.add('typing'); demo.classList.remove('empty');
-        for (let k = 1; k <= turn.u.length; k++) { typedEl.textContent = turn.u.slice(0, k); await sleep(32 + Math.random() * 42); if (!alive()) return; }
+        for (let k = 1; k <= turn.u.length; k++) { typedEl.textContent = turn.u.slice(0, k); await sleep(22 + Math.random() * 29); if (!alive()) return; }
         await sleep(470); if (!alive()) return;
         demo.classList.remove('typing'); typedEl.textContent = '';
         reveal(thread.appendChild(userBubble(turn.u))); scrollDown();
@@ -237,7 +237,7 @@
       const alive = () => me === stoken;
       await sleep(700); if (!alive()) return;
       sim.classList.add('typing'); sim.classList.remove('empty');
-      for (let k = 1; k <= PROMPT.length; k++) { typedEl.textContent = PROMPT.slice(0, k); await sleep(34 + Math.random() * 44); if (!alive()) return; }
+      for (let k = 1; k <= PROMPT.length; k++) { typedEl.textContent = PROMPT.slice(0, k); await sleep(24 + Math.random() * 31); if (!alive()) return; }
       await sleep(520); if (!alive()) return;
       sim.classList.remove('typing'); typedEl.textContent = '';
       userMsg.textContent = PROMPT; reveal(userMsg);
@@ -367,7 +367,7 @@
         i = Math.min(i + 4, full.length);
         el.textContent = full.slice(0, i);
         if (i >= full.length) clearInterval(t);
-      }, 13);
+      }, 9);
       timers.set(li, t);
     }
     function reset(li) {

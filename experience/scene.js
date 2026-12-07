@@ -1,4 +1,5 @@
 import {imageURL} from './data.js';
+import {extractPaths} from './contours.js';
 
 const clamp=x=>Math.max(0,Math.min(1,x));
 const smooth=x=>{x=clamp(x);return x*x*(3-2*x);};
@@ -17,6 +18,8 @@ export async function loadSurface(path) {
     canvas.width=Math.round(bitmap.width*scale);canvas.height=Math.round(bitmap.height*scale);
     const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
     const image=ctx.getImageData(0,0,canvas.width,canvas.height),pixels=image.data,bg=[pixels[0],pixels[1],pixels[2]];
+    // Detect lines before background removal changes the original edge colors.
+    const paths=extractPaths(pixels,canvas.width,canvas.height);
     if(Math.min(...bg)>230) {
       for(let i=0;i<pixels.length;i+=4) {
         const delta=Math.max(Math.abs(pixels[i]-bg[0]),Math.abs(pixels[i+1]-bg[1]),Math.abs(pixels[i+2]-bg[2]));
@@ -31,7 +34,7 @@ export async function loadSurface(path) {
     }
     const {width:w,height:h}=canvas,points=[];
     for(let y=4;y<h;y+=7)for(let x=4;x<w;x+=7){const at=(y*w+x)*4;if(pixels[at+3]>180&&hash(at)>.35)points.push({x,y,r:pixels[at],g:pixels[at+1],b:pixels[at+2],seed:hash(at+1)});}
-    const paths=extractPaths(pixels,w,h),segments=[];let length=0,previous=null;
+    const segments=[];let length=0,previous=null;
     for(const path of paths) {
       if(previous){const b=path[0],size=Math.hypot(b.x-previous.x,b.y-previous.y);segments.push({a:previous,b,start:length,length:size,draw:false});length+=size;}
       for(let i=1;i<path.length;i++){const a=path[i-1],b=path[i],size=Math.hypot(b.x-a.x,b.y-a.y);segments.push({a,b,start:length,length:size,draw:true});length+=size;}
@@ -40,38 +43,6 @@ export async function loadSurface(path) {
     return {canvas,w,h,points,paths,segments,length};
   })();
   cache.set(path,promise);promise.catch(()=>cache.delete(path));return promise;
-}
-
-function extractPaths(p,w,h) {
-  const stride=4,cols=Math.floor(w/stride),rows=Math.floor(h/stride),edges=new Set();
-  const at=(x,y)=>(y*w+x)*4;
-  for(let gy=1;gy<rows-1;gy++)for(let gx=1;gx<cols-1;gx++) {
-    const x=gx*stride,y=gy*stride,i=at(x,y);if(p[i+3]<80)continue;
-    for(const [dx,dy] of [[4,0],[-4,0],[0,4],[0,-4]]) {
-      const j=at(x+dx,y+dy);
-      if(p[j+3]<80||Math.abs(p[i]-p[j])+Math.abs(p[i+1]-p[j+1])+Math.abs(p[i+2]-p[j+2])>100){edges.add(gy*cols+gx);break;}
-    }
-  }
-  const paths=[];
-  while(edges.size) {
-    let current=edges.values().next().value,previous=null;const path=[];
-    while(current!==null) {
-      edges.delete(current);const x=current%cols,y=Math.floor(current/cols);path.push({x:x*stride,y:y*stride});
-      let best=null,score=-Infinity;
-      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++) {
-        if(!dx&&!dy)continue;const next=(y+dy)*cols+x+dx;if(!edges.has(next))continue;
-        const continuity=previous?dx*(x-previous.x)+dy*(y-previous.y):0;
-        if(continuity>score){score=continuity;best=next;}
-      }
-      previous={x,y};current=best;
-    }
-    if(path.length>=6)paths.push(path);
-  }
-  return paths.sort((a,b)=>b.length-a.length).slice(0,38).sort((a,b)=>b.reduce((s,p)=>s+p.y,0)/b.length-a.reduce((s,p)=>s+p.y,0)/a.length).map(path=>{
-    // Smooth only the display trace, keeping the recorded model untouched.
-    for(let pass=0;pass<2;pass++)path=path.map((p,i)=>i===0||i===path.length-1?p:{x:(path[i-1].x+2*p.x+path[i+1].x)/4,y:(path[i-1].y+2*p.y+path[i+1].y)/4});
-    return path;
-  });
 }
 
 export class Scene {
@@ -151,15 +122,23 @@ export class Scene {
     }
     c.restore();
   }
-  paths(alpha,progress) {
-    const model=this.target;if(!model||alpha<=0)return;
-    const c=this.ctx,limit=model.length*progress;c.save();c.strokeStyle=`rgba(181,226,120,${alpha})`;c.lineWidth=this.active?1.05:.7;
-    c.shadowColor='#a7ee73';c.shadowBlur=this.active?4:0;c.beginPath();
+  strokePaths(start,end) {
+    const c=this.ctx,model=this.target,from=model.length*start,to=model.length*end;c.beginPath();
+    let connected=false;
     for(const s of model.segments) {
-      if(s.start>limit)break;if(!s.draw)continue;
-      const a=this.point(s.a),b=this.point(s.b),t=clamp((limit-s.start)/s.length);c.moveTo(a.x,a.y);c.lineTo(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t);
+      if(s.start>to)break;
+      if(!s.draw||s.start+s.length<from){connected=false;continue;}
+      const a=this.point(s.a),b=this.point(s.b),lo=clamp((from-s.start)/s.length),hi=clamp((to-s.start)/s.length);
+      if(!connected)c.moveTo(a.x+(b.x-a.x)*lo,a.y+(b.y-a.y)*lo);
+      c.lineTo(a.x+(b.x-a.x)*hi,a.y+(b.y-a.y)*hi);connected=true;
     }
-    c.stroke();c.restore();
+    c.stroke();
+  }
+  paths(alpha,progress) {
+    if(!this.target||alpha<=0)return;
+    const c=this.ctx;c.save();c.strokeStyle=`rgba(181,226,120,${alpha})`;c.lineWidth=this.active?1:.75;
+    c.lineJoin='round';c.lineCap='round';
+    this.strokePaths(0,progress);c.restore();
   }
   particles() {
     const c=this.ctx,p=this.build,r=this.rect,model=this.target,fade=1-smooth((p-.84)/.16),limit=this.w<600?1100:2400;
@@ -183,8 +162,10 @@ export class Scene {
     if(this.build<.03||this.build>.96)return;
     const c=this.ctx,at=this.agent(),fade=1-smooth((this.build-.8)/.16);
     c.save();const glow=c.createRadialGradient(at.x,at.y,0,at.x,at.y,55);glow.addColorStop(0,`rgba(183,255,117,${.16*fade})`);glow.addColorStop(1,'rgba(183,255,117,0)');c.fillStyle=glow;c.fillRect(at.x-55,at.y-55,110,110);
-    c.strokeStyle=`rgba(210,255,170,${.65*fade})`;c.lineWidth=1.4;c.shadowColor='#aaff6c';c.shadowBlur=8;c.beginPath();
-    for(let i=0;i<=18;i++){const p=this.agent(Math.max(0,this.trace-.025+i*.025/18));if(i)c.lineTo(p.x,p.y);else c.moveTo(p.x,p.y);}c.stroke();
+    c.strokeStyle=`rgba(210,255,170,${.85*fade})`;c.lineWidth=1.25;c.lineJoin='round';c.lineCap='round';
+    // The bright tail uses the same edge segments as the agent. Never draw
+    // a chord across a curve or a line through a pen-up transfer.
+    this.strokePaths(Math.max(0,this.trace-.025),this.trace);
     for(let i=0;i<18;i++){const angle=hash(i+1)*Math.PI*2,age=(this.time*.001+hash(i+20))%1,d=age*35;c.fillStyle=`rgba(196,255,132,${(1-age)*fade*.8})`;c.fillRect(at.x+Math.cos(angle)*d,at.y+Math.sin(angle)*d+age*12,1.3,1.3);}
     c.restore();
   }

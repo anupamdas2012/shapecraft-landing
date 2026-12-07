@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Flow — a recorded ShapeCraft build</title>
+  <meta name="description" content="Step through 15 recorded generations of a driver stand and parts tray. See the prompts, model changes, and annotations in the ShapeCraft workspace.">
+  <meta property="og:title" content="ShapeCraft Flow — build a driver stand">
+  <meta property="og:description" content="Explore a real build, one generation at a time.">
+  <meta property="og:url" content="https://shapecraft.ai/flow/">
+  <meta property="og:type" content="website">
+  <link rel="canonical" href="https://shapecraft.ai/flow/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0d'/%3E%3Cpath d='M32 9 55 32 32 55 9 32Z' fill='%2386cf1b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/flow/flow.css">
+  <script type="module" src="/flow/flow.js"></script>
+</head>
+<body class="flow-page">
+  <a class="skip-link" href="#walkthrough">Skip to recorded build</a>
+  <header class="nav">
+    <a class="brand" href="/" aria-label="ShapeCraft home"><span class="brand-mark">◆</span><span class="brand-name">shapecraft</span></a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="/#how">How it works</a><a href="/flow/" aria-current="page">Flow</a><a href="/#gallery">Examples</a>
+    </nav>
+    <a class="btn btn-primary nav-cta" href="/#cta">Get early access</a>
+  </header>
+  <main class="flow-main">
+    <div class="flow-intro">
+      <div><p class="flow-kicker">SHAPECRAFT / FLOW</p><h1>Build a driver stand.</h1></div>
+      <p>Follow the prompts, annotations, and model changes across 15 recorded generations.</p>
+    </div>
+    <section class="workspace" id="walkthrough" aria-label="Recorded ShapeCraft workspace" aria-busy="true">
+      <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>ShapeCraft Studio</span><span class="recorded-badge"><span aria-hidden="true">◉</span> Recorded demo</span></div>
+      <div class="workspace-body">
+        <nav class="studio-rail" aria-label="Demo tools">
+          <a class="rail-logo" href="/" aria-label="ShapeCraft home">◇</a>
+          <button class="rail-button selected" id="history-toggle" aria-label="Show generations" aria-expanded="false" aria-controls="history-panel" title="Generations"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+          <button class="rail-button" id="about-toggle" aria-label="About this demo" aria-expanded="false" aria-controls="about-panel" title="About this demo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v1"/></svg></button>
+          <a class="rail-button rail-bottom" href="/#cta" aria-label="Get ShapeCraft" title="Get ShapeCraft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 16v5h16v-5"/></svg></a>
+        </nav>
+        <section class="model-stage" aria-label="Recorded model">
+          <header class="stage-header"><div><strong>MIP driver stand</strong><span id="revision-label">Loading recorded build…</span></div><button class="icon-button" id="enlarge" aria-label="Enlarge model image" title="Enlarge model image" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></header>
+          <div class="model-frame"><button id="model-zoom" aria-label="Enlarge recorded model image" disabled><img id="model-image" alt="" width="800" height="600" fetchpriority="high"></button><p class="image-error" id="image-error" hidden>Image unavailable. <button id="retry-image">Retry</button></p></div>
+          <div class="stage-caption"><span class="saved-indicator" id="generation-status">Loading…</span><span>Recorded model view</span></div>
+          <div class="demo-composer"><div class="composer-heading"><span id="composer-label">Next prompt</span><span class="composer-mode">Recorded</span></div><p id="next-prompt">Loading conversation…</p><button id="composer-next" aria-label="Next generation" disabled>Next <span aria-hidden="true">↑</span></button><a href="/#cta" id="build-own" hidden>Start your own build <span aria-hidden="true">↗</span></a></div>
+        </section>
+        <aside class="conversation" aria-label="Recorded design conversation">
+          <header class="conversation-header"><strong>Conversation</strong><span id="chat-revision"></span></header>
+          <div id="chat-messages" class="chat-messages" tabindex="0" aria-label="Messages for this generation"></div>
+        </aside>
+        <nav class="revision-rail" aria-label="Select a generation" id="revision-rail"></nav>
+        <aside class="workspace-popover history-panel" id="history-panel" aria-label="Generation history" hidden><header><strong>Generations</strong><button data-close="history-panel" aria-label="Close generations">×</button></header><div id="history-list"></div></aside>
+        <aside class="workspace-popover about-panel" id="about-panel" hidden><header><strong>About this demo</strong><button data-close="about-panel" aria-label="Close demo information">×</button></header><p>This is a recorded build from ShapeCraft. Use the arrows to move between saved generations.</p><p>The prompts, responses, model images, and annotations come from the ShapeCraft Data API. No inference runs here.</p><p>Model views are saved images. Select one to enlarge it.</p></aside>
+      </div>
+      <footer class="playback-bar"><button class="step-button" id="previous" aria-label="Previous generation" disabled><span aria-hidden="true">←</span><span class="button-word">Previous</span></button><div class="step-info" aria-live="polite" aria-atomic="true"><span id="step-counter">15 generations</span><strong id="step-title">Loading recorded build</strong></div><button class="step-button next" id="next" aria-label="Next generation" disabled><span class="button-word">Next generation</span><span aria-hidden="true">→</span></button></footer>
+      <div class="load-error" id="load-error" role="alert" hidden><strong>The recorded build couldn’t load.</strong><p>Check your connection and try again.</p><button class="btn btn-primary" id="retry">Try again</button></div>
+    </section>
+    <div class="flow-footnote"><span>Recorded prompts and results. No live inference.</span><span class="keyboard-hint"><kbd>←</kbd><kbd>→</kbd> to change generation</span><a href="/#cta">Build with ShapeCraft <span aria-hidden="true">↗</span></a></div>
+    <noscript><p>This walkthrough needs JavaScript. <a href="https://data.shapecraft.ai/api/v1/demos/mip-driver-stand">View the recorded data as JSON.</a></p></noscript>
+  </main>
+  <dialog id="image-dialog" aria-label="Recorded image"><header><strong id="dialog-title">Recorded model view</strong><button id="close-image" aria-label="Close image">×</button></header><img id="dialog-image" alt=""></dialog>
+</body>
+</html>

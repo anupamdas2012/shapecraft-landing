@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guided tour — ShapeCraft</title>
+  <meta name="description" content="Try a recorded ShapeCraft build step by step. Send prompts, compare model changes, and attach an annotation in a guided app walkthrough.">
+  <meta property="og:title" content="ShapeCraft — interactive guided tour"><meta property="og:description" content="Send a prompt, review a model, and ask for changes using a recorded build.">
+  <meta property="og:url" content="https://shapecraft.ai/tour/"><meta property="og:type" content="website">
+  <link rel="canonical" href="https://shapecraft.ai/tour/">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0c0d'/%3E%3Cpath d='M32 9 55 32 32 55 9 32Z' fill='%2386cf1b'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/flow/flow.css"><link rel="stylesheet" href="/tour/tour.css">
+  <script type="module" src="/tour/tour.js"></script>
+</head>
+<body class="flow-page tour-page">
+  <a class="skip-link" href="#tour-guide">Skip to tour instructions</a>
+  <header class="nav"><a class="brand" href="/" aria-label="ShapeCraft home"><span class="brand-mark">◆</span><span class="brand-name">shapecraft</span></a><nav class="nav-links" aria-label="Main navigation"><a href="/tour/" aria-current="page">Guided tour</a><a href="/flow/">Full build</a><a href="/#gallery">Examples</a></nav><a class="btn btn-primary nav-cta" href="/#cta">Get early access</a></header>
+  <main class="tour-main">
+    <header class="tour-intro"><div><p class="flow-kicker">SHAPECRAFT / GUIDED TOUR</p><h1>Try a build, step by step.</h1></div><p>Send prompts, review changes, and add an annotation.<br>Follow eight steps from a recorded build.</p></header>
+    <div class="tour-layout">
+      <aside class="tour-guide" id="tour-guide" aria-label="Tour instructions">
+        <div class="tour-progress"><span id="progress-label">8 steps</span><button id="restart" disabled>Restart ↺</button></div>
+        <nav class="tour-chapters" id="chapters" aria-label="Tour steps"></nav>
+        <section class="coach" id="coach" aria-live="polite" aria-atomic="true"><span class="coach-label" id="coach-label">GETTING READY</span><h2 id="coach-title">Loading the recorded build</h2><p id="coach-body">Loading the prompts and model views for this build.</p><div class="coach-target"><span id="target-number">1</span><span id="target-label">Follow the highlighted control</span><span aria-hidden="true">↗</span></div></section>
+        <div class="guide-actions"><button class="back-step" id="back" disabled aria-label="Previous tour step">←</button><button id="continue" class="continue-step" disabled>Send the prompt to continue</button></div>
+        <a class="all-generations" href="/flow/">Explore all 15 generations ↗</a>
+      </aside>
+      <section class="workspace tour-workspace" id="walkthrough" aria-label="Interactive recorded ShapeCraft workspace" aria-busy="true">
+        <div class="window-bar"><span class="window-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>ShapeCraft Studio</span><span class="recorded-badge">Recorded playback</span></div>
+        <div class="workspace-body">
+          <nav class="studio-rail" aria-label="Workspace navigation"><a class="rail-logo" href="/" aria-label="ShapeCraft home">◇</a><a class="rail-button selected" href="/flow/" aria-label="Explore the full recorded build" title="Full build"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></a><button class="rail-button rail-bottom" id="tour-help" title="How this tour works" aria-label="How this tour works">?</button></nav>
+          <section class="model-stage" aria-label="Model workspace">
+            <header class="stage-header"><div><strong id="design-title">New design</strong><span id="revision-label">Start with a prompt</span></div><div class="stage-tools"><button id="annotate" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12 4 4L8 20H4v-4ZM13 7l4 4"/></svg><span>Annotate</span></button><button class="icon-button" id="enlarge" aria-label="Enlarge recorded model view" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div></header>
+            <p class="mobile-guidance" id="mobile-guidance"></p>
+            <div class="tour-bridge" id="bridge" hidden></div>
+            <div class="compare-controls" id="compare" hidden aria-label="Compare model changes"><button id="before" aria-pressed="false">Before</button><button id="after" aria-pressed="true">After</button></div>
+            <div class="model-frame" id="model-frame"><div class="empty-model" id="empty-model"><span aria-hidden="true">◇</span><strong>What would you like to make?</strong><p>Describe the part in the prompt below.</p></div><button id="model-zoom" aria-label="Inspect the recorded model image" hidden disabled><img id="model-image" width="800" height="600" alt=""></button><p class="image-error" id="image-error" hidden>Image unavailable. <button id="retry-image">Retry</button></p></div>
+            <div class="stage-caption"><span id="generation-status">No model yet</span><span id="view-label">Recorded workspace</span></div>
+            <div class="replay-status" id="replay-status" role="status" hidden><span class="replay-dot" aria-hidden="true"></span><span id="replay-label">Replaying recorded generation…</span><button id="skip-replay">Skip playback</button></div>
+            <form class="tour-composer" id="composer"><label for="prompt">Recorded prompt <span>Try the highlighted action</span></label><div class="attached-reference" id="attached-reference" hidden><button type="button" id="open-reference"><img id="reference-image" alt="Recorded marked area on the tray"><span>Model annotation ↗</span></button></div><textarea id="prompt" rows="2" readonly aria-describedby="prompt-note" placeholder="Loading recorded prompt…"></textarea><div class="composer-bottom"><small id="prompt-note">Use the saved prompt to try this step.</small><button id="send" type="submit" disabled>Send <span aria-hidden="true">↑</span></button></div></form>
+          </section>
+          <aside class="conversation" aria-label="Design conversation"><header class="conversation-header"><strong>Conversation</strong><span id="chat-revision"></span></header><div class="chat-messages" id="chat-messages" tabindex="0" aria-label="Recorded conversation"><p class="chat-empty">Your messages and ShapeCraft’s responses appear here.</p></div></aside>
+        </div>
+        <footer class="tour-statusbar"><span id="step-state">Loading…</span><button id="replay-step" hidden>↺ Replay this step</button><span>No live inference</span></footer>
+        <div class="load-error" id="load-error" role="alert" hidden><strong>The recorded build couldn’t load.</strong><p>Check your connection and try again.</p><button id="retry" class="btn btn-primary">Try again</button></div>
+      </section>
+    </div>
+    <footer class="tour-footnote"><span>Selected steps from a real build. Playback is sped up; model views are recorded images.</span><a href="/flow/">View the original Flow page ↗</a></footer>
+    <noscript><p>This interactive tour requires JavaScript. <a href="https://data.shapecraft.ai/api/v1/demos/mip-driver-stand">Read the build data.</a></p></noscript>
+  </main>
+  <dialog id="image-dialog" aria-label="Recorded image"><header><strong id="dialog-title">Recorded model view</strong><button id="close-image" aria-label="Close image">×</button></header><img id="dialog-image" alt=""></dialog>
+  <dialog id="help-dialog" aria-label="About the guided tour"><header><strong>How this tour works</strong><button id="close-help" aria-label="Close tour information">×</button></header><p>Follow the highlighted control to send a saved prompt, compare a change, or attach a recorded annotation.</p><p>The prompts, responses, and model views were saved during a real build. Playback is sped up and does not run inference. Prompts are fixed to match the saved results.</p><p>Use the step list to jump around, or open the full build to see all 15 generations.</p></dialog>
+</body>
+</html>
